@@ -1,13 +1,19 @@
+
 {
   "name": "tanseer-speech-studio",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "AWS Polly Text-to-Speech Application",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --check server.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "AWS",
+    "Amazon Polly",
+    "Text-to-Speech"
+  ],
+  "author": "Tanseer Abbas",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
