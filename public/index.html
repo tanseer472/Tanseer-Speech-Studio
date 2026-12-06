@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanseer Speech Studio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            font-size: 22px;
+        }
+        label {
+            font-weight: 600;
+            color: #444;
+            margin-top: 15px;
+            display: block;
+            font-size: 14px;
+        }
+        textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            display: none;
+        }
+        .success {
+            color: #2e7d32;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+        }
+        audio {
+            width: 100%;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎙️ Tanseer Speech Studio</h1>
+
+        <label>🌐 Select Language:</label>
+        <select id="language">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="ur-PK">Urdu (Pakistan)</option>
+            <option value="hi-IN">Hindi (India)</option>
+            <option value="es-ES">Spanish</option>
+            <option value="fr-FR">French</option>
+            <option value="de-DE">German</option>
+        </select>
+
+        <label>🎤 Select Voice:</label>
+        <select id="voice">
+            <option value="Joanna">Joanna - Female (US)</option>
+            <option value="Matthew">Matthew - Male (US)</option>
+            <option value="Salli">Salli - Female (US)</option>
+            <option value="Emma">Emma - Female (UK)</option>
+        </select>
+
+        <label>✍️ Enter Your Text:</label>
+        <textarea id="textInput" rows="4" placeholder="Type text here...">Hello, welcome to Tanseer Speech Studio!</textarea>
+
+        <button id="generateBtn" onclick="generateSpeech()">🔊 Generate Voice</button>
+
+        <div class="error" id="errorBox"></div>
+
+        <div class="result" id="resultBox">
+            <div class="success">✅ Voice Generated Successfully!</div>
+            <audio id="audioPlayer" controls>
+        </div>
+    </div>
+
+    <script>
+        async function generateSpeech() {
+            const text = document.getElementById('textInput').value.trim();
+            const languageCode = document.getElementById('language').value;
+            const voiceId = document.getElementById('voice').value;
+            const btn = document.getElementById('generateBtn');
+            const errorBox = document.getElementById('errorBox');
+            const resultBox = document.getElementById('resultBox');
+            const audioPlayer = document.getElementById('audioPlayer');
+
+            errorBox.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            if (!text) {
+                errorBox.textContent = '⚠️ Please enter some text first!';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating...';
+
+            try {
+                const res = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, languageCode, voiceId })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.error || 'Something went wrong');
+
+                audioPlayer.src = data.audioUrl;
+                resultBox.style.display = 'block';
+            } catch (err) {
+                errorBox.textContent = '❌ Error: ' + err.message;
+                errorBox.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔊 Generate Voice';
+            }
+        }
+    </script>
+</body>
+</html>
