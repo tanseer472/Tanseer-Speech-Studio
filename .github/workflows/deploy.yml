@@ -1,5 +1,5 @@
-cat > .github/workflows/deploy.yml <<'EOF'
-name: Tanseer Speech Studio CD
+nano .github/workflows/deploy.yml
+name: Deploy Tanseer Speech Studio
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,7 +19,7 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-      - name: Configure SSH
+      - name: Add EC2 to known hosts
         run: |
           mkdir -p ~/.ssh
           ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
@@ -29,55 +30,13 @@ jobs:
             --exclude='.git/' \
             --exclude='node_modules/' \
             --exclude='.env' \
-            --exclude='logs/' \
-            --exclude='public/*.mp3' \
-            --exclude='output-test.mp3' \
-            --exclude='/server.js' \
-            ./ ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:~/Tanseer-Speech-Studio/
+            -e "ssh" \
+            ./ ubuntu@${{ secrets.EC2_HOST }}:/home/ubuntu/Tanseer-Speech-Studio/
 
-      - name: Restart PM2
+      - name: Restart Application
         run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
-          'cd ~/Tanseer-Speech-Studio && npm ci --omit=dev && if pm2 describe tanseer-speech-studio >/dev/null 2>&1; then pm2 restart tanseer-speech-studio; else pm2 start server.js --name tanseer-speech-studio; fi && pm2 save'
-EOFcat > .github/workflows/deploy.yml <<'EOF'
-name: Tanseer Speech Studio CD
+          ssh ubuntu@${{ secrets.EC2_HOST }} \
+            "cd /home/ubuntu/Tanseer-Speech-Studio && npm install --omit=dev && pm2 restart tanseer-speech-studio || pm2 start server.js --name tanseer-speech-studio && pm2 save"name: Deploy Tanseer Speech Studio
 
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
 
-      - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
-
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
-
-      - name: Deploy
-        run: |
-          rsync -avz \
-            --exclude='.git/' \
-            --exclude='node_modules/' \
-            --exclude='.env' \
-            --exclude='logs/' \
-            --exclude='public/*.mp3' \
-            --exclude='output-test.mp3' \
-            --exclude='/server.js' \
-            ./ ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:~/Tanseer-Speech-Studio/
-
-      - name: Restart PM2
-        run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
-          'cd ~/Tanseer-Speech-Studio && npm ci --omit=dev && if pm2 describe tanseer-speech-studio >/dev/null 2>&1; then pm2 restart tanseer-speech-studio; else pm2 start server.js --name tanseer-speech-studio; fi && pm2 save'
-EOF
